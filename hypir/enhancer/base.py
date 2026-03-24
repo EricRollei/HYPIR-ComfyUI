@@ -173,13 +173,6 @@ class BaseEnhancer:
             return self.tensor2image(x)  # type: ignore[attr-defined]
         return [Image.fromarray(img) for img in self.tensor2image(x)]  # type: ignore[attr-defined]
 
-def _gaussian_kernel(size: int, sigma: float, *, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
-    coords = torch.arange(size, device=device, dtype=dtype) - (size - 1) / 2
-    gauss = torch.exp(-(coords ** 2) / (2 * sigma ** 2))
-    gauss = gauss / gauss.sum()
-    kernel_2d = gauss[:, None] * gauss[None, :]
-    kernel_2d = kernel_2d / kernel_2d.sum()
-    return kernel_2d.unsqueeze(0).unsqueeze(0)
     @staticmethod
     def tensor2image(img_tensor):
         return (
@@ -202,3 +195,11 @@ def _gaussian_kernel(size: int, sigma: float, *, device: torch.device, dtype: to
         else:
             new_h, new_w = int(h * (size / w)), size
         return F.interpolate(imgs, size=(new_h, new_w), mode="bicubic", antialias=True)
+
+def _gaussian_kernel(size: int, sigma: float, *, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
+    coords = torch.arange(size, device=device, dtype=dtype) - (size - 1) / 2
+    gauss = torch.exp(-(coords ** 2) / (2 * sigma ** 2))
+    gauss = gauss / gauss.sum()
+    kernel_2d = gauss[:, None] * gauss[None, :]
+    kernel_2d = kernel_2d / kernel_2d.sum()
+    return kernel_2d.unsqueeze(0).unsqueeze(0)
